@@ -7,6 +7,8 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 set(ENABLE_ASAN "ON")
 
+include(FetchContent)
+
 project (imgviewer CXX)
 
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
@@ -55,3 +57,21 @@ target_compile_options(${PROJECT_NAME} PRIVATE
             -W;-Wall;-Werror;-Wextra;-Wconversion;-Wshadow;-pedantic;-Wno-unused-parameter
         >
 )
+
+# deps
+
+find_package(SDL3 QUIET)
+if (NOT SDL3_FOUND)
+    FetchContent_Declare(SDL3
+        GIT_REPOSITORY https://github.com/libsdl-org/SDL.git
+        GIT_TAG release-3.2.18
+        GIT_SHALLOW TRUE
+        GIT_PROGRESS TRUE
+    )
+    FetchContent_MakeAvailable(SDL3)
+endif ()
+
+target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_SOURCE_DIRECTORY}/src ${SDL3_INCLUDE_DIRS})
+
+target_link_libraries(${PROJECT_NAME} PRIVATE SDL3::SDL3)
+
