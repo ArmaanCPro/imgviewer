@@ -18,8 +18,21 @@ int main(int argc, char* argv[])
         return -1;
     }
 
-    const auto width = std::min(image_texture->w, 1280);
-    const auto height = std::min(image_texture->h, 720);
+    // keep max dimensions (1280x720) but resized to image's aspect ratio
+    auto width = image_texture->w;
+    auto height = image_texture->h;
+    if (width > 1280 || height > 720)
+    {
+        const auto wi = static_cast<float>(image_texture->w);
+        const auto hi = static_cast<float>(image_texture->h);
+        const auto ri = wi / hi; // image aspect ratio
+        const auto rs = 1280.0f / 720.0f; // screen aspect ratio
+        const float scale_factor = rs > ri ? (720.0f / hi) : (1280.0f / wi);
+
+        width = static_cast<int>(wi * scale_factor);
+        height = static_cast<int>(hi * scale_factor);
+    }
+    std::println("{}, {}", width, height);
 
     if (SDL_Init(SDL_INIT_VIDEO) == 0)
     {
